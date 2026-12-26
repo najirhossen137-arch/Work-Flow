@@ -58,3 +58,21 @@ drop policy if exists authenticated_manage_reviews on public.reviews;
 create policy authenticated_manage_reviews on public.reviews for select to authenticated using(true);
 drop policy if exists authenticated_update_reviews on public.reviews;
 create policy authenticated_update_reviews on public.reviews for update to authenticated using(true) with check(status in ('approved','rejected','pending'));
+drop policy if exists authenticated_manage_reviews on public.reviews;
+create policy authenticated_manage_reviews on public.reviews
+for select to authenticated using (public.is_role('admin'));
+
+drop policy if exists authenticated_update_reviews on public.reviews;
+create policy authenticated_update_reviews on public.reviews
+for update to authenticated using (public.is_role('admin'))
+with check (public.is_role('admin'));
+
+drop policy if exists profiles_self_insert on public.profiles;
+create policy profiles_self_insert on public.profiles
+for insert to authenticated
+with check (id = auth.uid() and role = 'candidate');
+
+insert into public.profiles(id, full_name)
+select id, coalesce(raw_user_meta_data->>'full_name','')
+from auth.users
+on conflict (id) do nothing;
