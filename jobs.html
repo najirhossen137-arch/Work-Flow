@@ -15,48 +15,39 @@ nav,.nav{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px);b
 /* dashboard / profile cards */
 main .card.section{border-radius:22px!important}.notice,.msg{border-radius:12px!important;border:1px solid #d9e8ef!important;background:#eef9fb!important}.application{border:1px solid #e2e9f0!important;border-radius:14px!important;padding:14px!important;margin:10px 0!important;background:#fff!important}
 @media(max-width:700px){.hero h1{font-size:clamp(40px,11vw,58px)!important}.hero{min-height:620px!important}.section{padding:52px 18px!important}.hero-mini{padding:40px 22px!important}.card.section{padding:22px!important}.brand{max-width:none}}
-</style></head><body><div class="top"><span>🇦🇪 UAE's Trusted Recruitment & Business Services</span><span>workflow2451@gmail.com</span></div><nav class="nav"><a class="brand" href="index.html"><img src="logo.png"><b>WORK <span>FLOW</span></b></a><div class="navlinks"><a href="index.html">Home</a><a href="jobs.html">💼 Jobs</a><a href="dashboard.html">👤 Dashboard</a><a href="notifications.html">🔔 Notifications</a><a href="reviews.html">⭐ Reviews</a></div><div class="auth"><a class="btn outline" id="loginBtn" href="login.html">🔐 Login</a><a class="btn" id="signupBtn" href="signup.html">✨ Sign Up</a><span id="authUser" style="display:none"></span><a class="btn outline" id="dashboardBtn" style="display:none" href="dashboard.html">👤 Dashboard</a><button class="btn outline" id="logoutBtn" style="display:none">🚪 Logout</button></div></nav><main class="wrap"><section class="hero-mini"><h1>Find Your Next Opportunity</h1><p>Search verified UAE vacancies by location, category, salary and job type.</p></section><div class="card" style="margin-top:22px"><div class="filters"><input id="q" placeholder="🔎 Search job, company or keyword"><select id="location"><option value="">All Locations</option><option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option><option>Ajman</option><option>UAE</option></select><select id="category"><option value="">All Categories</option><option>IT</option><option>Sales</option><option>Customer Support</option><option>Facilities</option><option>Hospitality</option><option>Construction</option><option>Admin</option></select><select id="type"><option value="">All Job Types</option><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Temporary</option></select><select id="salary"><option value="">Any Salary</option><option value="3000">AED 3,000+</option><option value="5000">AED 5,000+</option><option value="7000">AED 7,000+</option></select></div><div class="count" id="count">Loading vacancies…</div></div><section style="margin-top:18px"><div id="list" class="job-grid"></div></section></main><footer class="footer">Work Flow Recruitment & Business Services · UAE & GCC</footer><script>
-<script type="module">
-  // 1. Supabase library seedha yahan import karein
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+</style></head><body><div class="top"><span>🇦🇪 UAE's Trusted Recruitment & Business Services</span><span>workflow2451@gmail.com</span></div><nav class="nav"><a class="brand" href="index.html"><img src="logo.png"><b>WORK <span>FLOW</span></b></a><div class="navlinks"><a href="index.html">Home</a><a href="jobs.html">💼 Jobs</a><a href="dashboard.html">👤 Dashboard</a><a href="notifications.html">🔔 Notifications</a><a href="reviews.html">⭐ Reviews</a></div><div class="auth"><a class="btn outline" id="loginBtn" href="login.html">🔐 Login</a><a class="btn" id="signupBtn" href="signup.html">✨ Sign Up</a><span id="authUser" style="display:none"></span><a class="btn outline" id="dashboardBtn" style="display:none" href="dashboard.html">👤 Dashboard</a><button class="btn outline" id="logoutBtn" style="display:none">🚪 Logout</button></div></nav><main class="wrap"><section class="hero-mini"><h1>Find Your Next Opportunity</h1><p>Search verified UAE vacancies by location, category, salary and job type.</p></section><div class="card" style="margin-top:22px"><div class="filters"><input id="q" placeholder="🔎 Search job, company or keyword"><select id="location"><option value="">All Locations</option><option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option><option>Ajman</option><option>UAE</option></select><select id="category"><option value="">All Categories</option><option>IT</option><option>Sales</option><option>Customer Support</option><option>Facilities</option><option>Hospitality</option><option>Construction</option><option>Admin</option></select><select id="type"><option value="">All Job Types</option><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Temporary</option></select><select id="salary"><option value="">Any Salary</option><option value="3000">AED 3,000+</option><option value="5000">AED 5,000+</option><option value="7000">AED 7,000+</option></select></div><div class="count" id="count">Loading vacancies…</div></div><section style="margin-top:18px"><div id="list" class="job-grid"></div></section></main><footer class="footer">Work Flow Recruitment & Business Services · UAE & GCC</footer><script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const safe = v => String(v ?? 'N/A').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-  // 2. Aapki Supabase details
-  const supabaseUrl = "https://uvhzxmqsaictnmkbsdly.supabase.co";
-  const supabaseKey = "sb_publishable_eBLkuPKORDJMfDZS1rACQ_gsJACa8X";
-  
-  // 3. Sirf yahan EK BAAR client banayein
-  const sb = createClient(supabaseUrl, supabaseKey);
+const { data, error } = await sb.from('jobs').select('*');
 
-  (async () => {
-      // 4. Ab yahan apna baaki ka code likhein (wfClient aur wfUser hata dein)
-      let all = [];
-      
-      // Agar aapko user chahiye toh aise nikaalein:
-      const { data: { user: u } } = await sb.auth.getUser();
-
-      // ...// 4. Jobs fetch karne ka code
-const { data: jobs, error } = await sb.from('jobs').select('*');
+function show() {
+  const words = ['q', 'location', 'category', 'type']
+    .map(id => $(id).value.toLowerCase()).filter(Boolean);
+  const jobs = data.filter(j => {
+    const text = Object.values(j).join(' ').toLowerCase();
+    return words.every(w => text.includes(w));
+  });
+  $('count').textContent = jobs.length + ' vacancies';
+  $('list').innerHTML = jobs.map(j => `
+    <div class="job-card" style="padding:15px">
+      <h3>${safe(j.title)}</h3>
+      <p>Company: ${safe(j.company)}</p>
+      <p>Location: ${safe(j.location)}</p>
+      <p>Salary: ${safe(j.salary)}</p>
+      <a class="btn" href="apply.html?id=${encodeURIComponent(j.id)}">Apply Now</a>
+    </div>`).join('');
+}
 
 if (error) {
-    console.error("Error fetching jobs:", error);
-    document.getElementById('jobs-container').innerHTML = "<p>Jobs load nahi ho sakti.</p>";
+  $('count').textContent = 'Error: ' + error.message;
 } else {
-    const container = document.getElementById('jobs-container');
-    
-    if (jobs && jobs.length > 0) {
-        container.innerHTML = jobs.map(job => `
-            <div class="job-card" style="border:1px solid #ddd; padding:15px; margin:10px 0; border-radius:12px;">
-                <h3>${job.title || 'Job Title'}</h3>
-                <p><strong>Company:</strong> ${job.company || 'N/A'}</p>
-                <p><strong>Location:</strong> ${job.location || 'N/A'}</p>
-                <p><strong>Salary:</strong> ${job.salary || 'N/A'}</p>
-                <button class="btn apply-btn" onclick="applyForJob('${job.id}')">Apply Now</button>
-            </div>
-        `).join('');
-    } else {
-        container.innerHTML = "<p>Koi jobs available nahi hain.</p>";
-    }
-} 
-  })();
-</script>window.applyForJob = async (jobId) => {
-    alert("Aapne is job ke liye apply kiya! Job ID: " + jobId);
+  ['q', 'location', 'category', 'type'].forEach(id => $(id).addEventListener('input', show));
+  show();
+}
+</script>
+</body>
+</html>>
+  
