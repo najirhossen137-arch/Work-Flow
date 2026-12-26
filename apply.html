@@ -15,4 +15,32 @@ nav,.nav{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px);b
 /* dashboard / profile cards */
 main .card.section{border-radius:22px!important}.notice,.msg{border-radius:12px!important;border:1px solid #d9e8ef!important;background:#eef9fb!important}.application{border:1px solid #e2e9f0!important;border-radius:14px!important;padding:14px!important;margin:10px 0!important;background:#fff!important}
 @media(max-width:700px){.hero h1{font-size:clamp(40px,11vw,58px)!important}.hero{min-height:620px!important}.section{padding:52px 18px!important}.hero-mini{padding:40px 22px!important}.card.section{padding:22px!important}.brand{max-width:none}}
-</style></head><body><main class="wrap" style="max-width:760px"><div class="card"><a class="brand" href="jobs.html"><img src="logo.png"><b>WORK <span>FLOW</span></b></a><div id="formArea"><h1>Complete Your Application</h1><div id="jobBox" class="notice">Loading job…</div><form id="applyForm"><div class="form-grid"><div class="field"><label>Full Name</label><input id="candidateName" required></div><div class="field"><label>Phone</label><input id="candidatePhone" required placeholder="+971..."></div><div class="field full"><label>CV</label><input id="cv" type="file" accept=".pdf,.doc,.docx" required></div></div><div class="notice">Your application is submitted only after you press Submit Application. You must be logged in.</div><button class="btn" id="submit">📄 Submit Application</button><div id="msg" class="msg"></div></form></div></div></main><script>(async()=>{const u=await guard('apply.html'+location.search);if(!u)return;const sb=wfClient(),id=new URLSearchParams(location.search).get('job_id');if(!id){jobBox.textContent='Job not found.';applyForm.style.display='none';return}const jr=await sb.from('jobs').select('*').eq('id',id).single();if(jr.error){jobBox.textContent=jr.error.message;applyForm.style.display='none';return}const j=jr.data;jobBox.innerHTML=`<b>${esc(j.title)}</b><br>${esc(j.company)} · ${esc(j.location)} · ${esc(j.job_type)}`;candidateName.value=u.user_metadata?.full_name||'';candidatePhone.value=u.user_metadata?.phone||'';applyForm.onsubmit=async e=>{e.preventDefault();submit.disabled=true;const f=cv.files[0];if(!f||f.size>8*1024*1024){msg.textContent='Please select a CV up to 8 MB.';msg.style.display='block';submit.disabled=false;return}const ext=f.name.split('.').pop().toLowerCase(),path=u.id+'/'+Date.now()+'.'+ext;const up=await sb.storage.from('cv').upload(path,f,{upsert:true});if(up.error){msg.textContent=up.error.message+' — run work_flow_portal.sql in Supabase.';msg.style.display='block';submit.disabled=false;return}const ins=await sb.from('applications').insert({user_id:u.id,job_id:j.id,job_title:j.title,status:'Applied',candidate_name:candidateName.value.trim(),phone:candidatePhone.value.trim(),cv_path:path}).select('id').single();if(ins.error){msg.textContent=ins.error.message;msg.style.display='block';submit.disabled=false;return}location.href='application-success.html?id='+ins.data.id})();})();</script></body></html>
+</style></head><body><main class="wrap" style="max-width:760px"><div class="card"><a class="brand" href="jobs.html"><img src="logo.png"><b>WORK <span>FLOW</span></b></a><div id="formArea"><h1>Complete Your Application</h1><div id="jobBox" class="notice">Loading job…</div><form id="applyForm"><div class="form-grid"><div class="field"><label>Full Name</label><input id="candidateName" required></div><div class="field"><label>Phone</label><input id="candidatePhone" required placeholder="+971..."></div><div class="field full"><label>CV</label><input id="cv" type="file" accept=".pdf,.doc,.docx" required></div></div><div class="notice">Your application is submitted only after you press Submit Application. You must be logged in.</div><button class="btn" id="submit">📄 Submit Application</button><div id="msg" class="msg"></div></form></div></div></main><script>
+(async()=>{
+  const $=id=>document.getElementById(id), u=await guard('apply.html'+location.search); if(!u)return;
+  const sb=wfClient(), jobId=new URLSearchParams(location.search).get('job_id');
+  if(!jobId){$('jobBox').textContent='Job not found.';$('applyForm').style.display='none';return;}
+  const jr=await sb.from('jobs').select('id,title,company,location,job_type,status').eq('id',jobId).single();
+  if(jr.error||!jr.data||jr.data.status!=='published'){$('jobBox').textContent='This job is unavailable.';$('applyForm').style.display='none';return;}
+  const job=jr.data;
+  $('jobBox').innerHTML=`<b>${esc(job.title)}</b><br>${esc(job.company)} · ${esc(job.location)} · ${esc(job.job_type)}`;
+  $('candidateName').value=u.user_metadata?.full_name||'';$('candidatePhone').value=u.user_metadata?.phone||'';
+  $('applyForm').addEventListener('submit',async e=>{
+    e.preventDefault();const button=$('submit'),message=$('msg'),file=$('cv').files[0];button.disabled=true;
+    try {
+      const fullName=$('candidateName').value.trim(),phone=$('candidatePhone').value.trim();
+      if(!fullName||!phone)throw new Error('Please enter your name and phone number.');
+      if(!file)throw new Error('Please select your CV.');
+      const ext=(file.name.split('.').pop()||'').toLowerCase();
+      if(!['pdf','doc','docx'].includes(ext))throw new Error('Only PDF, DOC or DOCX files are allowed.');
+      if(file.size>8*1024*1024)throw new Error('Maximum CV file size is 8 MB.');
+      message.textContent='Uploading CV and submitting application…';message.style.display='block';
+      const path=u.id+'/'+Date.now()+'.'+ext;
+      const upload=await sb.storage.from('cv').upload(path,file,{upsert:false});if(upload.error)throw upload.error;
+      const inserted=await sb.from('applications').insert({user_id:u.id,job_id:job.id,job_title:job.title,status:'Applied',candidate_name:fullName,phone,cv_path:path}).select('id').single();
+      if(inserted.error){await sb.storage.from('cv').remove([path]);throw inserted.error.code==='23505'?new Error('You have already applied for this job.'):inserted.error;}
+      location.href='application-success.html?id='+encodeURIComponent(inserted.data.id);
+    } catch(error){message.textContent=error.message||'Application could not be submitted.';message.style.display='block';button.disabled=false;}
+  });
+})().catch(error=>{console.error('Application form:',error);const box=document.getElementById('jobBox');if(box)box.textContent=error.message||'Could not load application form.';});
+</script></body></html>
