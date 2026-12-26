@@ -1,5 +1,5 @@
 const supabaseUrl = "https://uvhzxmqsaictnmkbsdly.supabase.co";
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2aHp4bXFzYWljdG5ta2JzZGx5Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4ODAyNzYzOCwiZXhwIjoyMTAzNjAzNjM4fQ.5x6dtD6CyuBcmcj69c2pZN8P_ClLITEjQZ5sUX4cUG8";
+const supabaseKey = "sb_publishable_eBLkuPKORDJMfDZS1rACQ_gsJACa8X";
 window.SUPABASE_URL = supabaseUrl;
 window.SUPABASE_ANON_KEY = supabaseKey;
 window.SUPABASE_KEY = supabaseKey;
