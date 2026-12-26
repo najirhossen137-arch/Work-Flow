@@ -11,7 +11,7 @@ function client() {
     if (supabaseClientInstance) return supabaseClientInstance;
 
     const supabaseUrl = "https://uvhzxmqsaictnmkbsdly.supabase.co";
-    const supabaseKey = "sb_publishable_eBLkuPKORDJMfDZS1rACQ_gsJACa8X";
+    const supabaseKey = "sb_publishable_cBLkuPKORDJMdFDZSlrAcQ_gsJAca8X";
     
     // Supabase library ko dynamically load karein
     if (typeof window.supabase === 'undefined') {
